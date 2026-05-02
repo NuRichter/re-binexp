@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+
+  # ── Main PWN environment ──────────────────────────────────────────────────
+  pwn:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ctf-pwn
+    hostname: pwn-box
+    stdin_open: true
+    tty: true
+    cap_add:
+      - SYS_PTRACE       # Required for GDB
+    security_opt:
+      - seccomp:unconfined   # Required for ptrace syscalls
+    volumes:
+      - ../challenges:/pwn/challenges    # Mount challenges dir
+      - ../pwntools:/pwn/scripts         # Mount exploit scripts
+      - pwn-data:/pwn/work               # Persistent work directory
+    environment:
+      - TERM=xterm-256color
+    networks:
+      - ctf-net
+
+  # ── Challenge server (socat listener) ────────────────────────────────────
+  challenge:
+    build:
+      context: envs/libc-2.35
+      dockerfile: Dockerfile.challenge
+    container_name: ctf-challenge
+    hostname: challenge
+    ports:
+      - "4444:4444"      # CTF service port
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+    volumes:
+      - ../challenges:/challenges:ro
+    environment:
+      - TERM=xterm-256color
+    networks:
+      - ctf-net
+    restart: unless-stopped
+
+  # ── libc 2.27 (Ubuntu 18.04) env ─────────────────────────────────────────
+  libc-2-27:
+    image: ubuntu:18.04
+    container_name: ctf-libc-2-27
+    hostname: libc-2-27
+    stdin_open: true
+    tty: true
+    volumes:
+      - ../challenges:/pwn/challenges
+    command: /bin/bash
+    networks:
+      - ctf-net
+
+  # ── libc 2.31 (Ubuntu 20.04) env ─────────────────────────────────────────
+  libc-2-31:
+    image: ubuntu:20.04
+    container_name: ctf-libc-2-31
+    hostname: libc-2-31
+    stdin_open: true
+    tty: true
+    volumes:
+      - ../challenges:/pwn/challenges
+    command: /bin/bash
+    networks:
+      - ctf-net
+
+volumes:
+  pwn-data:
+
+networks:
+  ctf-net:
+    driver: bridge

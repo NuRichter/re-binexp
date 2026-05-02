@@ -1,0 +1,58 @@
+# ~/.gdbinit — Recommended GDB configuration for CTF / Binary Exploitation
+#
+# Copy to your home directory: cp gdb-peda/configs/gdbinit ~/.gdbinit
+# Then install PEDA: git clone https://github.com/longld/peda.git ~/peda
+
+# ── PEDA ─────────────────────────────────────────────────────────────────────
+source ~/peda/peda.py
+
+# ── Display settings ──────────────────────────────────────────────────────────
+set disassembly-flavor intel          # Intel syntax (not AT&T)
+set pagination off                    # Don't pause on long output
+set confirm off                       # No confirmation prompts
+
+# ── Follow child processes ────────────────────────────────────────────────────
+set follow-fork-mode child
+set detach-on-fork off
+
+# ── Debugging ────────────────────────────────────────────────────────────────
+set disable-randomization on          # Disable ASLR during debug
+set print pretty on
+set print array on
+set print array-indexes on
+
+# ── History ──────────────────────────────────────────────────────────────────
+set history filename ~/.gdb_history
+set history size 10000
+set history save on
+
+# ── Convenience aliases ───────────────────────────────────────────────────────
+alias cs   = checksec
+alias vm   = vmmap
+alias tele = telescope
+alias pd   = pdisas
+
+# ── Auto-context on break ─────────────────────────────────────────────────────
+define hook-stop
+  context
+end
+
+# ── Breakpoint helpers ────────────────────────────────────────────────────────
+define bpx
+  break *$arg0
+  commands
+    silent
+    context
+    continue
+  end
+end
+
+# ── Stack dump helper ─────────────────────────────────────────────────────────
+define stack
+  telescope $rsp $arg0
+end
+
+document stack
+  Usage: stack [N]
+  Show N stack entries from RSP (default 20).
+end

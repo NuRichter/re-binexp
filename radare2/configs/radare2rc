@@ -1,0 +1,31 @@
+# ~/.radare2rc — Radare2 configuration for CTF / RE work
+# Copy to home: cp radare2/configs/radare2rc ~/.radare2rc
+
+# ── Display ───────────────────────────────────────────────────────────────────
+e asm.syntax=intel          # Intel syntax
+e asm.bytes=true            # Show raw bytes
+e asm.comments=true         # Show comments
+e asm.xrefs=true            # Cross-references inline
+e asm.lines=true            # ASCII art lines between jumps
+e asm.cmt.right=true        # Comments to the right
+
+# ── Analysis ──────────────────────────────────────────────────────────────────
+e anal.hasnext=true         # Continue analysis past end of function
+e anal.esil=false           # Disable ESIL (faster analysis without it)
+
+# ── UI ────────────────────────────────────────────────────────────────────────
+e scr.color=3               # Full color (256-color terminal)
+e scr.utf8=true             # UTF-8 characters in visuals
+e scr.hist.block=true       # Block history in visual mode
+
+# ── Hex ───────────────────────────────────────────────────────────────────────
+e hex.cols=16               # Hex dump column width
+e hex.pairs=false           # Don't pair hex bytes
+
+# ── Pager ─────────────────────────────────────────────────────────────────────
+e cfg.fortunes=false        # No fortune messages on startup
+e scr.pager=less            # Use less as pager
+
+# ── Shortcuts (macros) ────────────────────────────────────────────────────────
+# Usage: $checksec
+(checksec, i~canary,pic,nx,relro)
