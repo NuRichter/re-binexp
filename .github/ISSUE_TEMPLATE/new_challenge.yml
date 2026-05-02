@@ -1,0 +1,49 @@
+name: 🏆 New Challenge Proposal
+description: Propose a new challenge to add to the repo
+title: "[CHALLENGE] "
+labels: ["enhancement", "challenge"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Challenge name
+      placeholder: "e.g. 09_heap_spray"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Binary Exploitation
+        - Reverse Engineering
+        - Mixed
+    validations:
+      required: true
+
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - ⭐ Easy
+        - ⭐⭐ Medium
+        - ⭐⭐⭐ Hard
+        - ⭐⭐⭐⭐ Expert
+    validations:
+      required: true
+
+  - type: textarea
+    id: technique
+    attributes:
+      label: Technique
+      description: What vulnerability/technique does this challenge cover?
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Brief description of the challenge scenario

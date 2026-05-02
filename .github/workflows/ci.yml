@@ -1,0 +1,107 @@
+name: CI — Build & Lint
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # ── Build all challenges ───────────────────────────────────────────────────
+  build-challenges:
+    name: Build Challenges
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y gcc gcc-multilib g++ build-essential
+
+      - name: Build Challenge 01
+        working-directory: challenges/01_buffer_overflow
+        run: |
+          make all
+          file vuln
+          echo "[+] Challenge 01 built"
+
+      - name: Build Challenge 02
+        working-directory: challenges/02_format_string
+        run: make all
+
+      - name: Build Challenge 03
+        working-directory: challenges/03_ret2libc
+        run: make all
+
+      - name: Build Challenge 04
+        working-directory: challenges/04_rop_chain
+        run: make all
+
+      - name: Build Challenge 06
+        working-directory: challenges/06_shellcoding
+        run: make all
+
+      - name: Build Challenge 07
+        working-directory: challenges/07_canary_bypass
+        run: make all
+
+      - name: Build Challenge 08
+        working-directory: challenges/08_aslr_bypass
+        run: make all
+
+  # ── Python lint ───────────────────────────────────────────────────────────
+  python-lint:
+    name: Python Lint
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install linters
+        run: |
+          pip install flake8 pyflakes
+
+      - name: Flake8 (scripts)
+        run: |
+          flake8 pwntools/ \
+            --max-line-length=100 \
+            --extend-ignore=E501,W503 \
+            --exclude=__pycache__
+
+      - name: Flake8 (challenges)
+        run: |
+          find challenges -name 'solve.py' | xargs flake8 \
+            --max-line-length=100 \
+            --extend-ignore=E501,W503,F401 || true
+
+  # ── Markdown lint ─────────────────────────────────────────────────────────
+  markdown-lint:
+    name: Markdown Lint
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Lint Markdown files
+        uses: DavidAnson/markdownlint-cli2-action@v16
+        with:
+          globs: |
+            **/*.md
+            !node_modules
+          config: |
+            {
+              "MD013": false,
+              "MD033": false,
+              "MD041": false
+            }
+        continue-on-error: true
