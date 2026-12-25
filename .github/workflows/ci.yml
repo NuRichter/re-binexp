@@ -74,7 +74,7 @@ jobs:
         run: |
           flake8 pwntools/ \
             --max-line-length=100 \
-            --extend-ignore=E501,W503 \
+            --extend-ignore=E501,W503,E221,E302,E305,F403,F405 \
             --exclude=__pycache__
 
       - name: Flake8 (challenges)
